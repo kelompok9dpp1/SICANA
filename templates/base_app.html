@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SICANA{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--blue:#2f55f4;--red:#ff4040;--ink:#111;--paper:#fff;--bg:#eef0f6;
+      --merah:#ff4040;--kuning:#f5b700;--hijau:#1db954;--abu:#9aa0ad;
+      --display:"Archivo Black","Arial Black",sans-serif;--body:"Space Grotesk","Segoe UI",Arial,sans-serif;}
+    *{box-sizing:border-box;} html,body{margin:0;}
+    body{font-family:var(--body);color:var(--ink);background:var(--bg);
+      background-image:radial-gradient(#c3c7d4 1.1px,transparent 1.1px);background-size:20px 20px;min-height:100vh;}
+    .topbar{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;flex-wrap:wrap;gap:10px;}
+    .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:19px;}
+    .logo{width:30px;height:30px;background:#fff;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;}
+    .logo i{display:block;background:var(--ink);} .logo i:nth-child(2){background:var(--red);}
+    .who{display:flex;align-items:center;gap:14px;font-size:14px;} .who form{margin:0;}
+    .logout{background:var(--red);color:#fff;border:2px solid #fff;font-family:var(--body);font-weight:700;font-size:13px;padding:8px 14px;cursor:pointer;}
+    .wrap{max-width:860px;margin:0 auto;padding:28px 20px 60px;}
+    h1.page{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,36px);margin:0 0 4px;}
+    .lead{margin:0 0 22px;color:#444;font-size:15px;}
+    .msg{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 12px;margin-bottom:16px;font-size:14px;overflow-wrap:anywhere;background:#e7f7ea;}
+    .msg.error{background:#ffe3e3;} .msg.info{background:#fff4d6;}
+    .card{background:var(--paper);border:3px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:20px;margin-bottom:24px;}
+    .card h2{font-family:var(--display);font-weight:400;font-size:17px;margin:0 0 14px;}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    label.f{display:block;font-weight:700;font-size:12.5px;margin:0 0 5px;text-transform:uppercase;}
+    .field{margin-bottom:12px;}
+    input,textarea{width:100%;font-family:var(--body);font-size:14.5px;padding:10px 12px;border:2px solid var(--ink);background:#fff;}
+    .errs{color:#c0152f;font-size:12.5px;margin:4px 0 0;}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--body);font-weight:700;font-size:14.5px;
+      text-decoration:none;padding:12px 18px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);cursor:pointer;}
+    .btn:hover{transform:translate(2px,2px);box-shadow:3px 3px 0 var(--ink);}
+    .btn-primary{background:var(--ink);color:#fff;} .btn-ghost{background:#fff;color:var(--ink);}
+    .btn-sm{padding:7px 12px;font-size:12.5px;box-shadow:3px 3px 0 var(--ink);}
+    .legend{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 18px;font-size:13px;}
+    .legend span{display:inline-flex;align-items:center;gap:7px;}
+    .dot{width:14px;height:14px;border:2px solid var(--ink);display:inline-block;}
+    .dot.merah{background:var(--merah);} .dot.kuning{background:var(--kuning);} .dot.hijau{background:var(--hijau);} .dot.lewat{background:var(--abu);}
+    .item{background:#fff;border:2px solid var(--ink);border-left-width:10px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;margin-bottom:12px;
+      display:flex;justify-content:space-between;gap:14px;align-items:flex-start;}
+    .item.merah{border-left-color:var(--merah);} .item.kuning{border-left-color:var(--kuning);}
+    .item.hijau{border-left-color:var(--hijau);} .item.lewat{border-left-color:var(--abu);opacity:.7;}
+    .item h3{margin:0 0 4px;font-size:16px;} .item .meta{font-size:13px;color:#555;line-height:1.5;}
+    .pill{display:inline-block;font-weight:700;font-size:11.5px;padding:3px 9px;border:2px solid var(--ink);margin-bottom:6px;}
+    .pill.merah{background:var(--merah);color:#fff;} .pill.kuning{background:var(--kuning);}
+    .pill.hijau{background:var(--hijau);color:#fff;} .pill.lewat{background:var(--abu);color:#fff;}
+    .actions{display:flex;flex-direction:column;gap:8px;flex:none;} .actions form{margin:0;}
+    .empty{text-align:center;color:#667;padding:30px 10px;}
+    .back{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink);}
+    @media (max-width:620px){.grid2{grid-template-columns:1fr;} .item{flex-direction:column;} .actions{flex-direction:row;}}
+  
+  /* latar-krim */
+  body{background-color:#fbfaf5 !important;
+    background-image:radial-gradient(#d8d0bb 1.2px,transparent 1.2px) !important;
+    background-size:20px 20px !important;}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SICANA</div>
+    <div class="who">
+      {% if user.is_authenticated %}
+        <span>Halo, {{ user.first_name|default:user.username }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="logout" type="submit">Keluar</button></form>
+      {% endif %}
+    </div>
+  </header>
+  <main class="wrap">
+    {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% block body %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+﻿{% extends "base_auth.html" %}
+{% block title %}Masuk dengan SSO UI - SICANA{% endblock %}
+{% load static %}
+{% block body %}
+<main class="frame">
+  <aside class="hero">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SICANA</div>
+    <div class="hero-copy">
+      <h1 class="headline"><span>MASUK.</span><span class="l2">FOKUS.</span><span class="l3">BERES.</span></h1>
+    </div>
+    <div class="chips"><span class="chip">&#9733; GRATIS</span><span class="chip red">SYNC SCELE</span><span class="chip dark">V1.0</span></div>
+    <span class="circle" aria-hidden="true"></span>
+    <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 62,36 96,38 69,59 79,93 50,74 21,93 31,59 4,38 38,36" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>
+  </aside>
+  <section class="panel">
+    <span class="badge">LOGIN SSO UI</span>
+    <h2 class="title">MASUK LEWAT SSO UI</h2>
+    <p class="sub">Kamu akan diarahkan ke halaman resmi SSO UI untuk mengakses <span class="mark">SICANA</span>.</p>
+    {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
+    <ol class="steps"><li><b>1</b>Klik tombol masuk di bawah</li><li><b>2</b>Login di halaman resmi SSO UI</li><li><b>3</b>Otomatis kembali ke SICANA</li></ol>
+    <form method="get" action="{% url 'accounts:login' %}">
+      <input type="hidden" name="remember" value="0">
+      <label class="check"><input type="checkbox" name="remember" value="1" checked><span class="box" aria-hidden="true"></span>Tetap masuk di perangkat ini</label>
+      <button class="btn btn-primary" type="submit"><img src="{% static 'logo-ui.png' %}" alt="UI" style="width:30px;height:30px;display:block"> MASUK DENGAN SSO UI &rarr;</button>
+    </form>
+    <div class="divider">INFO</div>
+    <p class="fine">Password diketik di halaman resmi <a href="https://sso.ui.ac.id" target="_blank" rel="noopener">sso.ui.ac.id</a>, jadi SICANA tidak pernah melihat password-mu.</p>
+    <a class="back" href="{% url 'home' %}">&larr; Kembali ke pilihan masuk</a>
+  </section>
+</main>
+{% endblock %}

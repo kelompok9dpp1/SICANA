@@ -1,0 +1,473 @@
+{% extends "base_app.html" %}
+{% block title %}Jadwal - SICANA{% endblock %}
+{% block body %}
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
+<style>
+  .calhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;}
+  .calhead h2{font-family:var(--display);font-weight:400;font-size:20px;margin:0;}
+  .calnav{display:flex;gap:8px;}
+  .cal{width:100%;border-collapse:collapse;table-layout:fixed;}
+  .cal th{background:var(--ink);color:#fff;font-size:12px;padding:7px 3px;}
+  .cal td{border:1.5px solid var(--ink);vertical-align:top;height:92px;padding:4px;cursor:pointer;}
+  .cal td:hover{background:#f1f3fb;}
+  .cal td.kosong{background:#f3f4f8;cursor:default;}
+  .cal td.today{background:#fff8d6;}
+  .cal td.pilih{outline:3px solid var(--blue);outline-offset:-3px;}
+  .num{font-weight:700;font-size:12.5px;display:inline-block;margin-bottom:3px;}
+  .today .num{background:var(--ink);color:#fff;padding:0 6px;}
+  .chip{display:block;font-size:11px;font-weight:700;padding:2px 4px;margin-bottom:3px;border:1.5px solid var(--ink);
+    color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .chip.merah{background:var(--merah);color:#fff;} .chip.kuning{background:var(--kuning);}
+  .chip.hijau{background:var(--hijau);color:#fff;} .chip.lewat{background:var(--abu);color:#fff;}
+  .hint{font-size:12.5px;color:#555;margin:10px 0 0;}
+  .hari h2{font-family:var(--display);font-weight:400;font-size:17px;margin:0 0 12px;}
+  .hari .item{margin-bottom:10px;}
+  .desc{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#f6f7fb;border:1.5px solid #d5d8e3;padding:8px 10px;margin-top:8px;font-size:13px;line-height:1.5;}
+  .desc.ringkas .isi{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .item > .tx{flex:1;min-width:0;}
+  .cek-form{margin:0;flex:none;}
+  .cek{width:32px;height:32px;padding:0;border:2.5px solid var(--ink);background:#fff;box-shadow:2px 2px 0 var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .15s;}
+  .cek svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .28s ease .05s;}
+  .cek:hover{background:#eefcf9;} .cek:hover svg{stroke-dashoffset:17;stroke:#9aa;}
+  .cek.on{background:#d9ec6b;} .cek.on svg{stroke-dashoffset:0;stroke:var(--ink);}
+  .cek:focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
+  .cek.pop{animation:cekpop .36s ease;}
+  @keyframes cekpop{0%{transform:scale(1);}40%{transform:scale(1.28) rotate(-8deg);}70%{transform:scale(.94);}100%{transform:scale(1);}}
+  .item.keluar{animation:keluar .32s ease forwards;}
+  @keyframes keluar{to{opacity:0;transform:translateX(28px);}}
+  .item.selesai{background:#f1f1ee;box-shadow:none;border-left-color:var(--abu);}
+  .item.selesai h3{text-decoration:line-through;color:#777;}
+  .item.selesai .meta{color:#888;}
+  .chip.done{background:#e3e4ea;color:#777;text-decoration:line-through;}
+  .selesai-box{margin:18px 0 0;}
+  .selesai-box summary{cursor:pointer;font-family:var(--display);font-size:16px;padding:8px 0;}
+  .selesai-isi{margin-top:10px;}
+  @media (prefers-reduced-motion: reduce){.cek.pop,.item.keluar{animation:none;} .cek svg{transition:none;}}
+  .item h3, .item .meta{overflow-wrap:anywhere;}
+  .item .actions{flex-shrink:0;}
+  .lihat{background:none;border:0;padding:0;margin-top:6px;font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;color:var(--ink);}
+  .check{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:0 0 12px;}
+  .check input{width:auto;}
+
+  .judul{display:flex;align-items:center;gap:16px;margin:0 0 8px;}
+  .judul h1{margin:0;font-family:"Bricolage Grotesque",var(--display);font-weight:800;font-size:clamp(30px,4.6vw,42px);letter-spacing:-.5px;line-height:1.05;}
+  .blok{display:inline-block;background:#b5efe6;color:#111;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:2px 12px 6px;}
+  .alarm{flex:none;width:54px;height:54px;background:#f7d774;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+    display:grid;place-items:center;transform:rotate(-6deg);}
+  .alarm svg{width:34px;height:34px;}
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 34px;}
+  .hero .judul{margin:0 0 10px;}
+  .kapi{display:flex;align-items:flex-end;gap:12px;flex:none;}
+  .bubble{position:relative;background:#fff;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:7px 11px;font-size:13px;line-height:1.4;max-width:210px;margin-bottom:26px;overflow-wrap:anywhere;}
+  .bubble::after{content:"";position:absolute;right:-9px;bottom:14px;width:14px;height:14px;background:#fff;border-right:2.5px solid var(--ink);border-top:2.5px solid var(--ink);transform:rotate(45deg);}
+  .scene{width:104px;flex:none;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#fff;line-height:0;}
+  .scene svg{width:100%;height:auto;display:block;}
+  .tag{background:#b5efe6;color:#111;border:1.5px solid #111;font-weight:700;font-size:13px;padding:2px 8px;margin:0 2px;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px;}
+  .stat{position:relative;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 12px;display:block;color:var(--ink);text-decoration:none;}
+  .stat b{display:block;font-family:"Bricolage Grotesque",var(--display);font-weight:800;font-size:26px;line-height:1;}
+  .stat span{display:block;font-size:12.5px;margin-top:4px;}
+  .stat form{display:inline;margin:0;}
+  .stat .ic{position:absolute;top:-12px;right:10px;width:40px;height:40px;background:#fff;border:2.5px solid var(--ink);border-radius:50%;box-shadow:2px 2px 0 var(--ink);display:grid;place-items:center;transition:transform .15s;}
+  .stat .ic svg{width:26px;height:26px;}
+  .stat:hover .ic{transform:rotate(0) scale(1.12) !important;}
+  .mini{background:none;border:0;padding:0;font:inherit;font-size:11.5px;font-weight:700;text-decoration:underline;cursor:pointer;color:var(--ink);margin-right:8px;}
+
+  .minggu .mhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+  .minggu .mtitle{font-family:"Bricolage Grotesque",var(--display);font-weight:800;font-size:20px;}
+  .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
+  .mday{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:12px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .mcirc{width:42px;height:42px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;color:#aaa;transition:transform .1s;}
+  .mcirc.ada{background:#d9ec6b;color:var(--ink);box-shadow:2px 2px 0 var(--ink);}
+  .mcirc.past{background:#e3e4ea;color:#666;}
+  .mcirc.now{background:var(--ink);color:#fff;}
+  .mday:hover .mcirc{transform:translateY(-2px);}
+  .mnext{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:2px dashed var(--ink);font-size:14px;}
+  .mnext .pill{margin:0 6px 0 0;}
+
+  @media (max-width:620px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px;}
+    .stat .ic{width:34px;height:34px;} .stat .ic svg{width:22px;height:22px;}
+    .hero{flex-direction:column;align-items:stretch;gap:12px;margin-bottom:30px;} .kapi{justify-content:flex-end;} .scene{width:78px;} .bubble{font-size:12.5px;margin-bottom:18px;}
+    .judul{gap:12px;} .judul h1{font-size:25px;} .blok{padding:1px 8px 4px;box-shadow:3px 3px 0 var(--ink);}
+    .alarm{width:42px;height:42px;} .alarm svg{width:26px;height:26px;}
+    .mcirc{width:34px;height:34px;font-size:12.5px;}
+    .cal td{height:56px;padding:2px;} .cal th{font-size:10.5px;}
+    .chip{font-size:0;padding:0;height:7px;margin-bottom:2px;}
+    .num{font-size:11px;}
+    .item{flex-direction:row;} .item .actions{flex-direction:column;} .cek{width:28px;height:28px;}
+  }
+</style>
+
+<div class="hero">
+<div class="judul">
+  <span class="alarm" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="24" cy="26" r="15" fill="#fff"/><path d="M24 18v8l5 4"/>
+      <path d="M8 12l6-5M40 12l-6-5M13 40l-3 4M35 40l3 4"/>
+    </svg>
+  </span>
+  <h1>Jadwal &amp; <span class="blok">Reminder</span></h1>
+</div>
+<div class="kapi">
+  <p class="bubble" id="sapa">&nbsp;</p>
+  <div class="scene" id="kapi-scene" role="img" aria-label="Kapi, maskot SICANA"></div>
+</div>
+</div>
+
+{% now "Ymd" as hari_ini %}
+<div class="stats">
+  <div class="stat" style="background:#ffb36b"><span class="ic" style="transform:rotate(-8deg)"><svg viewBox="0 0 32 32" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="2.4"><path d="M16 2.5v3M16 26.5v3M2.5 16h3M26.5 16h3M6.5 6.5l2 2M23.5 23.5l2 2M6.5 25.5l2-2M23.5 8.5l2-2"/></g><circle cx="16" cy="16" r="7.5" fill="#f7d774"/><circle cx="13.3" cy="15" r=".9" fill="#111"/><circle cx="18.7" cy="15" r=".9" fill="#111"/><path d="M13.5 18.2q2.5 2.2 5 0" fill="none"/></svg></span><b id="st-hari">0</b><span>Hari ini</span></div>
+  <div class="stat" style="background:#ff7b7b"><span class="ic" style="transform:rotate(7deg)"><svg viewBox="0 0 32 32" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3.5 29 27H3z" fill="#fff"/><path d="M16 11.5v7" stroke-width="3.2"/><circle cx="16" cy="22.6" r="1.6" fill="#111" stroke="none"/></svg></span><b id="st-desak">0</b><span>Mendesak</span></div>
+  <div class="stat" style="background:#c9b6f5"><span class="ic" style="transform:rotate(-5deg)"><svg viewBox="0 0 32 32" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="24" height="22" rx="3" fill="#fff"/><path d="M4 9a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v4H4z" fill="#ff7b7b"/><path d="M10 3.5v5M22 3.5v5"/><g fill="#111" stroke="none"><circle cx="10" cy="18" r="1.4"/><circle cx="16" cy="18" r="1.4"/><circle cx="22" cy="18" r="1.4"/><circle cx="10" cy="23" r="1.4"/><circle cx="16" cy="23" r="1.4"/></g><path d="m20 23 1.6 1.6 3-3.2" stroke-width="2"/></svg></span><b id="st-minggu">0</b><span>Minggu ini</span></div>
+  {% if profile.scele_ical_url %}
+    <div class="stat" style="background:#d9ec6b"><span class="ic" style="transform:rotate(8deg)"><svg viewBox="0 0 32 32" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 13A10 10 0 0 0 8 8.5" fill="none" stroke-width="2.6"/><path d="M5 4.5v5.5h5.5" fill="none" stroke-width="2.6"/><path d="M6 19a10 10 0 0 0 18 4.5" fill="none" stroke-width="2.6"/><path d="M27 27.5V22h-5.5" fill="none" stroke-width="2.6"/></svg></span>
+      <b>{% if not profile.scele_last_sync %}&ndash;{% elif profile.scele_last_sync|date:"Ymd" == hari_ini %}{{ profile.scele_last_sync|date:"H:i" }}{% else %}{{ profile.scele_last_sync|date:"d/m" }}{% endif %}</b>
+      <span>&#10003; SCELE</span>
+      <form method="post" action="{% url 'sinkron_scele' %}">{% csrf_token %}<button class="mini" type="submit">Sinkron</button></form><form method="post" action="{% url 'putus_scele' %}" onsubmit="return confirm('Putuskan SCELE?');">{% csrf_token %}<button class="mini" type="submit">Putus</button></form>
+    </div>
+  {% else %}
+    <a class="stat" href="#impor" onclick="document.getElementById('impor').open=true;" style="background:#fff"><b>+</b><span>Sambungkan SCELE</span></a>
+  {% endif %}
+</div>
+
+{% if not profile.scele_ical_url %}
+  <details class="card" id="impor" {% if not items %}open{% endif %}>
+    <summary style="cursor:pointer;font-family:var(--display);font-size:16px;">+ Sambungkan SCELE</summary>
+    <p class="hint" style="margin:10px 0 12px;">SCELE &rarr; Calendar &rarr; Export calendar &rarr; Get calendar URL</p>
+    <form method="post" action="{% url 'impor_kalender' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="field"><input type="url" name="url" placeholder="Tempel link kalender SCELE"></div>
+      <label class="check"><input type="checkbox" name="simpan" value="1" checked> Sinkron otomatis</label>
+      <div class="field"><label class="f">atau file .ics</label><input type="file" name="file" accept=".ics,text/calendar"></div>
+      <button class="btn btn-primary btn-sm" type="submit">Sambungkan</button>
+    </form>
+  </details>
+{% endif %}
+
+<div class="card minggu" style="background:#eefcf9">
+  <div class="mhead"><span class="mtitle">Minggu ini</span><span class="hint" id="m-range" style="margin:0"></span></div>
+  <div class="mgrid" id="m-grid"></div>
+  <div class="mnext" id="m-next"></div>
+</div>
+
+<div class="legend">
+  <span>Sisa hari:</span><span><i class="dot merah"></i>&le;3</span><span><i class="dot kuning"></i>&le;5</span>
+  <span><i class="dot hijau"></i>&gt;5</span><span><i class="dot lewat"></i>lewat</span>
+</div>
+
+<div class="card">
+  <div class="calhead">
+    <h2 id="cal-judul">Kalender</h2>
+    <div class="calnav">
+      <button class="btn btn-ghost btn-sm" type="button" id="cal-prev">&larr;</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="cal-now">Hari ini</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="cal-next">&rarr;</button>
+    </div>
+  </div>
+  <table class="cal">
+    <thead><tr><th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th></tr></thead>
+    <tbody id="cal-body"></tbody>
+  </table>
+  <p class="hint">Klik tanggal untuk detail.</p>
+</div>
+
+<div class="card hari" id="hari-panel">
+  <h2 id="hari-judul">Hari ini</h2>
+  <div id="hari-list"></div>
+  <button class="btn btn-ghost btn-sm" type="button" id="hari-tambah">+ Tambah di tanggal ini</button>
+</div>
+
+<div class="card" id="form-tambah" style="background:#fffbcc">
+  <h2>+ Tambah jadwal</h2>
+  <form method="post" action="{% url 'jadwal_tambah' %}">
+    {% csrf_token %}
+    <div class="field"><label class="f">Judul</label>{{ form.judul }}{% if form.judul.errors %}<p class="errs">{{ form.judul.errors|striptags }}</p>{% endif %}</div>
+    <div class="grid2">
+      <div class="field"><label class="f">Mata kuliah</label>{{ form.mata_kuliah }}</div>
+      <div class="field"><label class="f">Lokasi</label>{{ form.lokasi }}</div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label class="f">Tanggal</label>{{ form.tanggal }}{% if form.tanggal.errors %}<p class="errs">{{ form.tanggal.errors|striptags }}</p>{% endif %}</div>
+      <div class="field"><label class="f">Waktu</label>{{ form.waktu }}</div>
+    </div>
+    <div class="field"><label class="f">Catatan</label>{{ form.catatan }}</div>
+    <button class="btn btn-primary" type="submit">Simpan</button>
+  </form>
+</div>
+
+<h2 id="semua" style="font-family:var(--display);font-weight:400;font-size:18px;margin:0 0 12px;">Belum selesai</h2>
+{% for item in belum %}
+  <div class="item {{ item.status }}{% if item.selesai %} selesai{% endif %}">
+    <form method="post" action="{% url 'jadwal_selesai' item.pk %}" class="cek-form">{% csrf_token %}<input type="hidden" name="kembali" value="semua"><button class="cek{% if item.selesai %} on{% endif %}" type="submit" aria-label="{% if item.selesai %}Batalkan selesai{% else %}Tandai selesai{% endif %}: {{ item.judul }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
+    <div class="tx">
+      <span class="pill {% if item.selesai %}lewat{% else %}{{ item.status }}{% endif %}">{% if item.selesai %}Selesai {{ item.selesai_pada|date:"d M" }}{% else %}{{ item.label_sisa }}{% endif %}</span>
+      <h3>{{ item.judul }}</h3>
+      <div class="meta">
+        {% if item.mata_kuliah %}{{ item.mata_kuliah }} &middot; {% endif %}{{ item.tanggal|date:"D, d M Y" }}{% if item.waktu %} &middot; {{ item.waktu|time:"H:i" }}{% endif %}
+        {% if item.lokasi %}<br>{{ item.lokasi }}{% endif %}
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost btn-sm" href="{% url 'jadwal_edit' item.pk %}">Edit</a>
+      <form method="post" action="{% url 'jadwal_hapus' item.pk %}" onsubmit="return confirm('Hapus jadwal ini?');">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Hapus</button></form>
+    </div>
+  </div>
+{% empty %}
+  <div class="card empty">{% if sudah %}Semua beres! &#127881;{% else %}Belum ada jadwal.{% endif %}</div>
+{% endfor %}
+
+{% if sudah %}
+<details class="selesai-box">
+  <summary>Sudah selesai ({{ sudah|length }})</summary>
+  <div class="selesai-isi">
+{% for item in sudah %}
+  <div class="item {{ item.status }}{% if item.selesai %} selesai{% endif %}">
+    <form method="post" action="{% url 'jadwal_selesai' item.pk %}" class="cek-form">{% csrf_token %}<input type="hidden" name="kembali" value="semua"><button class="cek{% if item.selesai %} on{% endif %}" type="submit" aria-label="{% if item.selesai %}Batalkan selesai{% else %}Tandai selesai{% endif %}: {{ item.judul }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
+    <div class="tx">
+      <span class="pill {% if item.selesai %}lewat{% else %}{{ item.status }}{% endif %}">{% if item.selesai %}Selesai {{ item.selesai_pada|date:"d M" }}{% else %}{{ item.label_sisa }}{% endif %}</span>
+      <h3>{{ item.judul }}</h3>
+      <div class="meta">
+        {% if item.mata_kuliah %}{{ item.mata_kuliah }} &middot; {% endif %}{{ item.tanggal|date:"D, d M Y" }}{% if item.waktu %} &middot; {{ item.waktu|time:"H:i" }}{% endif %}
+        {% if item.lokasi %}<br>{{ item.lokasi }}{% endif %}
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost btn-sm" href="{% url 'jadwal_edit' item.pk %}">Edit</a>
+      <form method="post" action="{% url 'jadwal_hapus' item.pk %}" onsubmit="return confirm('Hapus jadwal ini?');">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Hapus</button></form>
+    </div>
+  </div>
+{% endfor %}
+  </div>
+</details>
+{% endif %}
+
+<script>
+(function () {
+  var DATA = [
+    {% for item in items %}{t: "{{ item.tanggal|date:'Y-m-d' }}", w: "{% if item.waktu %}{{ item.waktu|time:'H:i' }}{% endif %}", j: "{{ item.judul|escapejs }}", mk: "{{ item.mata_kuliah|escapejs }}", lok: "{{ item.lokasi|escapejs }}", c: "{{ item.catatan|escapejs }}", s: "{{ item.status }}", l: "{{ item.label_sisa|escapejs }}", u: "{% url 'jadwal_edit' item.pk %}", x: "{% url 'jadwal_selesai' item.pk %}", d: {% if item.selesai %}true{% else %}false{% endif %}},
+    {% endfor %}
+  ];
+  var BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  var HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  var TODAY = "{% now 'Y-m-d' %}";
+  var cur = new Date(TODAY + "T00:00:00");
+  var y = cur.getFullYear(), m = cur.getMonth();
+  var CSRF = "{{ csrf_token }}";
+  var q = new URLSearchParams(location.search).get("tgl");
+  var pilih = (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) ? q : TODAY;
+  if (pilih !== TODAY) { var pd = new Date(pilih + "T00:00:00"); y = pd.getFullYear(); m = pd.getMonth(); }
+  var AKTIF = DATA.filter(function (it) { return !it.d; });
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function formCek(it) {
+    var f = el("form", "cek-form"); f.method = "post"; f.action = it.x;
+    [["csrfmiddlewaretoken", CSRF], ["kembali", "hari"], ["tgl", pilih]].forEach(function (p) {
+      var h = document.createElement("input"); h.type = "hidden"; h.name = p[0]; h.value = p[1]; f.appendChild(h);
+    });
+    var b = el("button", "cek" + (it.d ? " on" : "")); b.type = "submit";
+    b.setAttribute("aria-label", (it.d ? "Batalkan selesai: " : "Tandai selesai: ") + it.j);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    f.appendChild(b);
+    return f;
+  }
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (!f.classList || !f.classList.contains("cek-form")) return;
+    e.preventDefault();
+    if (f.dataset.kirim) return;
+    f.dataset.kirim = "1";
+    var b = f.querySelector(".cek"), card = f.closest(".item");
+    b.classList.toggle("on");
+    b.classList.add("pop");
+    var diam = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function () { if (card) card.classList.add("keluar"); }, diam ? 0 : 300);
+    setTimeout(function () { f.submit(); }, diam ? 50 : 600);
+  });
+  function renderHari() {
+    var dt = new Date(pilih + "T00:00:00");
+    document.getElementById("hari-judul").textContent =
+      (pilih === TODAY ? "Hari ini · " : "") + HARI[dt.getDay()] + ", " + dt.getDate() + " " + BULAN[dt.getMonth()] + " " + dt.getFullYear();
+    var box = document.getElementById("hari-list");
+    box.innerHTML = "";
+    var list = DATA.filter(function (it) { return it.t === pilih; });
+    var cekPanjang = [];
+    if (!list.length) { box.appendChild(el("p", "hint", "Kosong.")); return; }
+    list.forEach(function (it) {
+      var card = el("div", "item " + it.s + (it.d ? " selesai" : ""));
+      card.appendChild(formCek(it));
+      var left = el("div", "tx");
+      left.appendChild(el("span", "pill " + (it.d ? "lewat" : it.s), (it.w ? it.w + " · " : "") + (it.d ? "Selesai" : it.l)));
+      left.appendChild(el("h3", "", it.j));
+      var meta = [it.mk, it.lok].filter(Boolean).join(" · ");
+      if (meta) left.appendChild(el("div", "meta", meta));
+      if (it.c) {
+        var full = it.c.trim();
+        var pendek = full.replace(/\n\s*\n+/g, "\n");
+        var d = el("div", "desc ringkas");
+        var isi = el("div", "isi", pendek); d.appendChild(isi);
+        left.appendChild(d);
+        var tbl = el("button", "lihat", "Lihat detail"); tbl.type = "button"; tbl.hidden = true;
+        tbl.onclick = function () {
+          var buka = d.classList.toggle("ringkas") === false;
+          isi.textContent = buka ? full : pendek;
+          tbl.textContent = buka ? "Tutup" : "Lihat detail";
+        };
+        left.appendChild(tbl);
+        cekPanjang.push(function () { tbl.hidden = isi.scrollHeight <= isi.clientHeight + 1 && full === pendek; });
+      }
+      var act = el("div", "actions");
+      var a = el("a", "btn btn-ghost btn-sm", "Edit"); a.href = it.u; act.appendChild(a);
+      card.appendChild(left); card.appendChild(act);
+      box.appendChild(card);
+    });
+    cekPanjang.forEach(function (f) { f(); });
+  }
+  function render() {
+    document.getElementById("cal-judul").textContent = BULAN[m] + " " + y;
+    var body = document.getElementById("cal-body");
+    body.innerHTML = "";
+    var start = (new Date(y, m, 1).getDay() + 6) % 7;
+    var days = new Date(y, m + 1, 0).getDate();
+    var d = 1 - start;
+    while (d <= days) {
+      var tr = document.createElement("tr");
+      for (var i = 0; i < 7; i++, d++) {
+        var td = document.createElement("td");
+        if (d < 1 || d > days) { td.className = "kosong"; tr.appendChild(td); continue; }
+        var key = y + "-" + pad(m + 1) + "-" + pad(d);
+        if (key === TODAY) td.classList.add("today");
+        if (key === pilih) td.classList.add("pilih");
+        td.dataset.tgl = key;
+        td.appendChild(el("span", "num", String(d)));
+        DATA.forEach(function (it) {
+          if (it.t === key) { var c = el("span", "chip " + (it.d ? "done" : it.s), (it.w ? it.w + " " : "") + it.j); c.title = it.j; td.appendChild(c); }
+        });
+        td.addEventListener("click", function () { pilih = this.dataset.tgl; render(); renderHari(); });
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+  }
+
+  function gambarKapi(wadah, mood) {
+    var W = 30, H = 26;
+    var LANGIT = {normal: "#b5efe6", senang: "#fff3b0", ngantuk: "#3d3768", panik: "#ffc2b3"};
+    var C = {K:"#111",B:"#c08a5a",D:"#8a5a34",L:"#e6b886",W:"#fff",Y:"#f7d774",G:"#fff",R:"#ff7b7b",P:"#f08fb5",S:"#7cc8ff",
+             A:"#7fc96b",a:"#5aa64a",F:"#f08fb5",c:"#fff",s:"#f7d774",m:"#fff3b0"};
+    var kapi = [
+      "........RR..RR........",".......KKKKKKKK.......",".......KYYYYYYK.......",".......KYGGKGYK.......",
+      ".......KYGGKKYK.......",".......KYYYYYYK.......","...KK..KKKKKKKK..KK...","..KDDKKBBBBBBBBKKDDK..",
+      "..KBBBBBBBBBBBBBBBBK..",".KBBBBBBBBBBBBBBBBBBK.",".KBBBBBBBBBBBBBBBBBBK.",".KBBBBBBBBBBBBBBBBBBK.",
+      ".KBBBBBBLLLLLLBBBBBBK.",".KBPPBBLLKLLKLLBBPPBK.",".KBBBBBLLLLLLLLBBBBBK.",".KDBBBBBLLKKLLBBBBBDK.",
+      ".KDDBBBBBBBBBBBBBBDDK.","..KDDDDDDDDDDDDDDDDK..","...KKK........KKK....."].map(function (r) { return r.split(""); });
+    function put(list, c) { list.forEach(function (p) { kapi[p[0]][p[1]] = c; }); }
+    [4, 15].forEach(function (c) {
+      if (mood === "normal") { for (var r = 9; r <= 12; r++) for (var k = 0; k < 3; k++) kapi[r][c + k] = "K"; kapi[10][c] = "W"; }
+      if (mood === "senang") put([[12, c - 1], [11, c], [10, c + 1], [11, c + 2], [12, c + 3]], "K");
+      if (mood === "ngantuk") put([[11, c - 1], [11, c], [11, c + 1], [11, c + 2], [11, c + 3], [12, c], [12, c + 2]], "K");
+      if (mood === "panik") { for (var r2 = 9; r2 <= 12; r2++) for (var k2 = 0; k2 < 3; k2++) kapi[r2][c + k2] = "W"; kapi[10][c + 1] = "K"; kapi[11][c + 1] = "K"; }
+    });
+    if (mood === "panik") {
+      put([[14, 10], [14, 11], [15, 10], [15, 11]], "K");
+      for (var r3 = 2; r3 < 6; r3++) for (var c3 = 8; c3 < 14; c3++) if (kapi[r3][c3] === "Y") kapi[r3][c3] = "R";
+    }
+    var g = [];
+    for (var y = 0; y < H; y++) { g.push([]); for (var x = 0; x < W; x++) g[y].push(y >= 22 ? (y === 22 ? "a" : "A") : "."); }
+    function tit(list, c) { list.forEach(function (p) { if (g[p[1]] && p[0] >= 0 && p[0] < W) g[p[1]][p[0]] = c; }); }
+    if (mood === "ngantuk") {
+      tit([[3,3],[9,6],[25,4],[20,1],[27,9],[1,10]], "s");
+      tit([[23,2],[24,2],[22,3],[22,4],[23,5],[24,5]], "m");
+    } else {
+      tit([[2,4],[3,4],[4,4],[1,5],[2,5],[3,5],[4,5],[5,5],[22,2],[23,2],[21,3],[22,3],[23,3],[24,3],[25,3]], "c");
+      if (mood === "senang") tit([[26,8],[25,9],[26,9],[27,9],[26,10],[2,12],[1,13],[2,13],[3,13],[2,14]], "s");
+    }
+    tit([[1,21],[2,21],[1,20],[27,21],[28,21],[28,20]], "a");
+    tit([[2,19],[28,19]], "F");
+    var ox = 4, oy = 4;
+    kapi.forEach(function (row, ri) { row.forEach(function (ch, ci) { if (ch !== ".") g[oy + ri][ox + ci] = ch; }); });
+    if (mood === "ngantuk") tit([[25,11],[26,11],[27,11],[26,12],[25,13],[26,13],[27,13]], "c");
+    if (mood === "panik") tit([[25,11],[25,12],[26,12],[25,13]], "S");
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" shape-rendering="crispEdges" aria-hidden="true"><rect width="' + W + '" height="' + H + '" fill="' + LANGIT[mood] + '"/>';
+    g.forEach(function (row, ri) { row.forEach(function (ch, ci) { if (ch !== "." && C[ch]) out += '<rect x="' + ci + '" y="' + ri + '" width="1.02" height="1.02" fill="' + C[ch] + '"/>'; }); });
+    wadah.innerHTML = out + "</svg>";
+    wadah.setAttribute("aria-label", "Kapi, maskot SICANA (" + mood + ")");
+  }
+  function pilihTanggal(key) {
+    pilih = key;
+    var dd = new Date(key + "T00:00:00"); y = dd.getFullYear(); m = dd.getMonth();
+    render(); renderHari();
+    document.querySelector(".card.hari").scrollIntoView({behavior: "smooth", block: "start"});
+  }
+  document.getElementById("cal-prev").onclick = function () { m--; if (m < 0) { m = 11; y--; } render(); };
+  document.getElementById("cal-next").onclick = function () { m++; if (m > 11) { m = 0; y++; } render(); };
+  document.getElementById("cal-now").onclick = function () { y = cur.getFullYear(); m = cur.getMonth(); pilih = TODAY; render(); renderHari(); };
+  document.getElementById("hari-tambah").onclick = function () {
+    var input = document.querySelector('#form-tambah input[name="tanggal"]');
+    if (input) input.value = pilih;
+    document.getElementById("form-tambah").scrollIntoView({behavior: "smooth", block: "start"});
+    var judul = document.querySelector('#form-tambah input[name="judul"]');
+    if (judul) setTimeout(function () { judul.focus(); }, 350);
+  };
+
+  (function () {
+    var t = new Date(TODAY + "T00:00:00");
+    var mon = new Date(t); mon.setDate(t.getDate() - (t.getDay() + 6) % 7);
+    var sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+    var endKey = keyOf(sun);
+    var NAMA = ["Sen","Sel","Rab","Kam","Jum","Sab","Min"];
+    var grid = document.getElementById("m-grid");
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(mon); d.setDate(mon.getDate() + i);
+      var k = keyOf(d);
+      var n = AKTIF.filter(function (it) { return it.t === k; }).length;
+      var cls = k === TODAY ? " now" : (n ? (k < TODAY ? " past" : " ada") : "");
+      var b = el("button", "mday"); b.type = "button"; b.dataset.tgl = k;
+      b.appendChild(el("span", "mcirc" + cls, n ? String(n) : "·"));
+      b.appendChild(el("span", "", NAMA[i]));
+      b.onclick = function () { pilihTanggal(this.dataset.tgl); };
+      grid.appendChild(b);
+    }
+    var b1 = BULAN[mon.getMonth()].slice(0, 3), b2 = BULAN[sun.getMonth()].slice(0, 3);
+    document.getElementById("m-range").textContent =
+      mon.getDate() + (b1 !== b2 ? " " + b1 : "") + " – " + sun.getDate() + " " + b2;
+
+    var now = new Date(), jam = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    var minggu = AKTIF.filter(function (it) { return it.t >= TODAY && it.t <= endKey; }).length;
+    document.getElementById("st-hari").textContent = AKTIF.filter(function (it) { return it.t === TODAY; }).length;
+    document.getElementById("st-desak").textContent = AKTIF.filter(function (it) { return it.s === "merah"; }).length;
+    document.getElementById("st-minggu").textContent = minggu;
+    var nanti = AKTIF.filter(function (it) { return it.t > TODAY || (it.t === TODAY && (!it.w || it.w >= jam)); })
+      .sort(function (a, b) { return (a.t + a.w) < (b.t + b.w) ? -1 : 1; });
+
+    var desak = nanti.filter(function (it) { return it.s === "merah"; });
+    var mood, kata;
+    if (desak.length) {
+      var dk = desak[0], nm = dk.j.length > 40 ? dk.j.slice(0, 38) + "…" : dk.j;
+      mood = "panik";
+      kata = nm + " " + dk.l.toLowerCase() + (dk.w ? " jam " + dk.w.replace(":", ".") : "") + ", jangan lupa!";
+    } else if (minggu) {
+      mood = "normal"; kata = "Minggu ini ada " + minggu + " tugas, semangat!";
+    } else {
+      mood = "ngantuk"; kata = "Minggu ini bebas, santai dulu…";
+    }
+    document.getElementById("sapa").textContent = kata;
+    gambarKapi(document.getElementById("kapi-scene"), mood);
+    var box = document.getElementById("m-next");
+    if (!nanti.length) { box.appendChild(el("span", "", "Semua beres, tidak ada tugas mendatang.")); return; }
+    var up = nanti[0];
+    var info = el("div");
+    info.appendChild(el("span", "pill " + up.s, up.w || "–"));
+    info.appendChild(el("b", "", up.j));
+    info.appendChild(document.createTextNode(" · " + up.l.toLowerCase()));
+    var go = el("button", "btn btn-primary btn-sm", "Lihat"); go.type = "button";
+    go.onclick = function () { pilihTanggal(up.t); };
+    box.appendChild(info); box.appendChild(go);
+  })();
+
+  render(); renderHari();
+})();
+</script>
+{% endblock %}

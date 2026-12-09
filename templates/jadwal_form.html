@@ -1,0 +1,23 @@
+﻿{% extends "base_app.html" %}
+{% block title %}Edit jadwal - SICANA{% endblock %}
+{% block body %}
+  <h1 class="page">EDIT JADWAL</h1>
+  <p class="lead">Ubah data jadwal, lalu simpan.</p>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="field"><label class="f">Judul</label>{{ form.judul }}{% if form.judul.errors %}<p class="errs">{{ form.judul.errors|striptags }}</p>{% endif %}</div>
+      <div class="grid2">
+        <div class="field"><label class="f">Mata kuliah</label>{{ form.mata_kuliah }}</div>
+        <div class="field"><label class="f">Lokasi</label>{{ form.lokasi }}</div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label class="f">Tanggal</label>{{ form.tanggal }}{% if form.tanggal.errors %}<p class="errs">{{ form.tanggal.errors|striptags }}</p>{% endif %}</div>
+        <div class="field"><label class="f">Waktu</label>{{ form.waktu }}</div>
+      </div>
+      <div class="field"><label class="f">Catatan</label>{{ form.catatan }}</div>
+      <button class="btn btn-primary" type="submit">Simpan perubahan</button>
+    </form>
+  </div>
+  <a class="back" href="{% url 'dashboard' %}">&larr; Kembali ke daftar jadwal</a>
+{% endblock %}
