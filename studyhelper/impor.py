@@ -10,7 +10,7 @@ from django.shortcuts import redirect
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from accounts.models import Jadwal, Profile
+from accounts.models import Jadwal, MataKuliahScele, Profile
 
 MAX_BYTES = 2_000_000
 SYNC_INTERVAL = timedelta(minutes=30)
@@ -86,12 +86,27 @@ def ambil_dari_link(url, timeout=20):
     return data.decode("utf-8", "replace")
 
 
+def catat_mata_kuliah(user, nama_nama):
+    """Simpan mata kuliah SCELE user. Acara yang sudah lewat pun dihitung: tandanya ia ikut mata kuliah itu."""
+    nama_nama = {MataKuliahScele.rapikan(n) for n in nama_nama} - {""}
+    if not nama_nama:
+        return
+    ada = MataKuliahScele.objects.filter(user=user, nama__in=nama_nama)
+    sudah = set(ada.values_list("nama", flat=True))
+    ada.update(terakhir_dilihat=timezone.now())
+    MataKuliahScele.objects.bulk_create(
+        [MataKuliahScele(user=user, nama=n) for n in nama_nama - sudah], ignore_conflicts=True,
+    )
+
+
 def simpan_acara(user, text):
     if "BEGIN:VCALENDAR" not in text:
         raise ValueError("Itu bukan file kalender (.ics)")
     batas = timezone.localdate() - timedelta(days=7)
     baru = diperbarui = 0
-    for ev in parse_ics(text):
+    events = parse_ics(text)
+    catat_mata_kuliah(user, (ev.get("mata_kuliah") for ev in events))
+    for ev in events:
         if ev["tanggal"] < batas:
             continue
         data = {k: ev.get(k, "") for k in ("judul", "mata_kuliah", "lokasi", "catatan")}

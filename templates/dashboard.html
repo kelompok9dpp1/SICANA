@@ -38,6 +38,13 @@
   .item.selesai{background:#f1f1ee;box-shadow:none;border-left-color:var(--abu);}
   .item.selesai h3{text-decoration:line-through;color:#777;}
   .item.selesai .meta{color:#888;}
+  .chip.asistensi{background:#7cc8ff;color:var(--ink);border-style:dashed;}
+  .item.asistensi{border-left-color:#3aa6e8;}
+  .pill.asistensi{background:#7cc8ff;color:var(--ink);}
+  .dot.asistensi{background:#7cc8ff;border-style:dashed;}
+  .asdos-tag{align-self:center;background:#7cc8ff;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+    padding:3px 10px;font-weight:700;font-size:13px;transform:rotate(3deg);white-space:nowrap;}
+  .item .tautan{display:inline-block;margin-top:6px;font-weight:700;font-size:13px;color:var(--ink);}
   .chip.done{background:#e3e4ea;color:#777;text-decoration:line-through;}
   .selesai-box{margin:18px 0 0;}
   .selesai-box summary{cursor:pointer;font-family:var(--display);font-size:16px;padding:8px 0;}
@@ -109,6 +116,7 @@
     </svg>
   </span>
   <h1>Jadwal &amp; <span class="blok">Reminder</span></h1>
+  {% if asdos %}<span class="asdos-tag">Mode Asdos</span>{% endif %}
 </div>
 <div class="kapi">
   <p class="bubble" id="sapa">&nbsp;</p>
@@ -155,6 +163,7 @@
 <div class="legend">
   <span>Sisa hari:</span><span><i class="dot merah"></i>&le;3</span><span><i class="dot kuning"></i>&le;5</span>
   <span><i class="dot hijau"></i>&gt;5</span><span><i class="dot lewat"></i>lewat</span>
+  {% if asdos or asistensi_diikuti %}<span><i class="dot asistensi"></i>asistensi</span>{% endif %}
 </div>
 
 <div class="card">
@@ -196,6 +205,52 @@
     <button class="btn btn-primary" type="submit">Simpan</button>
   </form>
 </div>
+
+{% if asdos %}
+<div class="card" id="form-asistensi" style="background:#e6f4ff">
+  <h2>+ Tambah jadwal asistensi</h2>
+  <form method="post" action="{% url 'asistensi_tambah' %}">
+    {% csrf_token %}
+    {% if asistensi_form.non_field_errors %}<p class="errs">{{ asistensi_form.non_field_errors|striptags }}</p>{% endif %}
+    <div class="grid2">
+      <div class="field"><label class="f">Judul</label>{{ asistensi_form.judul }}{% if asistensi_form.judul.errors %}<p class="errs">{{ asistensi_form.judul.errors|striptags }}</p>{% endif %}</div>
+      <div class="field"><label class="f">Mata kuliah</label>{{ asistensi_form.mata_kuliah }}{% if asistensi_form.mata_kuliah.errors %}<p class="errs">{{ asistensi_form.mata_kuliah.errors|striptags }}</p>{% endif %}</div>
+    </div>
+    <datalist id="mk-list">{% for mk in saran_mk %}<option value="{{ mk }}">{% endfor %}</datalist>
+    <div class="grid2">
+      <div class="field"><label class="f">Tanggal</label>{{ asistensi_form.tanggal }}{% if asistensi_form.tanggal.errors %}<p class="errs">{{ asistensi_form.tanggal.errors|striptags }}</p>{% endif %}</div>
+      <div class="field"><label class="f">Ruangan / link</label>{{ asistensi_form.tempat }}{% if asistensi_form.tempat.errors %}<p class="errs">{{ asistensi_form.tempat.errors|striptags }}</p>{% endif %}</div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label class="f">Jam mulai</label>{{ asistensi_form.jam_mulai }}{% if asistensi_form.jam_mulai.errors %}<p class="errs">{{ asistensi_form.jam_mulai.errors|striptags }}</p>{% endif %}</div>
+      <div class="field"><label class="f">Jam selesai</label>{{ asistensi_form.jam_selesai }}{% if asistensi_form.jam_selesai.errors %}<p class="errs">{{ asistensi_form.jam_selesai.errors|striptags }}</p>{% endif %}</div>
+    </div>
+    <div class="field"><label class="f">Catatan</label>{{ asistensi_form.catatan }}</div>
+    <button class="btn btn-primary" type="submit">Simpan asistensi</button>
+  </form>
+</div>
+
+<h2 style="font-family:var(--display);font-weight:400;font-size:18px;margin:0 0 12px;">Asistensimu</h2>
+{% for a in asistensi %}
+  <div class="item asistensi">
+    <div class="tx">
+      <span class="pill asistensi">Asistensi &middot; {{ a.label_sisa }}</span>
+      <h3>{{ a.judul }}</h3>
+      <div class="meta">
+        {% if a.mata_kuliah %}{{ a.mata_kuliah }} &middot; {% endif %}{{ a.tanggal|date:"D, d M Y" }} &middot; {{ a.jam_mulai|time:"H:i" }}&ndash;{{ a.jam_selesai|time:"H:i" }}
+        <br>{% if a.tempat_link %}<a href="{{ a.tempat_link }}" target="_blank" rel="noopener noreferrer">{{ a.tempat }}</a>{% else %}{{ a.tempat }}{% endif %}
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost btn-sm" href="{% url 'asistensi_edit' a.pk %}">Edit</a>
+      <form method="post" action="{% url 'asistensi_hapus' a.pk %}" onsubmit="return confirm('Hapus asistensi ini?');">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Hapus</button></form>
+    </div>
+  </div>
+{% empty %}
+  <div class="card empty">Belum ada asistensi.</div>
+{% endfor %}
+<div style="height:12px;"></div>
+{% endif %}
 
 <h2 id="semua" style="font-family:var(--display);font-weight:400;font-size:18px;margin:0 0 12px;">Belum selesai</h2>
 {% for item in belum %}
@@ -248,6 +303,10 @@
   var DATA = [
     {% for item in items %}{t: "{{ item.tanggal|date:'Y-m-d' }}", w: "{% if item.waktu %}{{ item.waktu|time:'H:i' }}{% endif %}", j: "{{ item.judul|escapejs }}", mk: "{{ item.mata_kuliah|escapejs }}", lok: "{{ item.lokasi|escapejs }}", c: "{{ item.catatan|escapejs }}", s: "{{ item.status }}", l: "{{ item.label_sisa|escapejs }}", u: "{% url 'jadwal_edit' item.pk %}", x: "{% url 'jadwal_selesai' item.pk %}", d: {% if item.selesai %}true{% else %}false{% endif %}},
     {% endfor %}
+    {% for a in asistensi %}{t: "{{ a.tanggal|date:'Y-m-d' }}", w: "{{ a.jam_mulai|time:'H:i' }}", we: "{{ a.jam_selesai|time:'H:i' }}", j: "{{ a.judul|escapejs }}", mk: "{{ a.mata_kuliah|escapejs }}", lok: "{{ a.tempat|escapejs }}", lk: "{{ a.tempat_link|escapejs }}", c: "{{ a.catatan|escapejs }}", s: "asistensi", l: "Asistensi · {{ a.label_sisa|escapejs }}", u: "{% url 'asistensi_edit' a.pk %}", x: "", d: false},
+    {% endfor %}
+    {% for a in asistensi_diikuti %}{t: "{{ a.tanggal|date:'Y-m-d' }}", w: "{{ a.jam_mulai|time:'H:i' }}", we: "{{ a.jam_selesai|time:'H:i' }}", j: "{{ a.judul|escapejs }}", mk: "{{ a.mata_kuliah|escapejs }} · Asdos: {{ a.user.profile.nama|default:a.user.username|escapejs }}", lok: "{{ a.tempat|escapejs }}", lk: "{{ a.tempat_link|escapejs }}", c: "{{ a.catatan|escapejs }}", s: "asistensi", l: "Asistensi · {{ a.label_sisa|escapejs }}", u: "", x: "", d: false},
+    {% endfor %}
   ];
   var BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
   var HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
@@ -259,6 +318,7 @@
   var pilih = (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) ? q : TODAY;
   if (pilih !== TODAY) { var pd = new Date(pilih + "T00:00:00"); y = pd.getFullYear(); m = pd.getMonth(); }
   var AKTIF = DATA.filter(function (it) { return !it.d; });
+  var TUGAS = AKTIF.filter(function (it) { return it.s !== "asistensi"; });  // asistensi bukan tugas
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function formCek(it) {
@@ -296,12 +356,14 @@
     if (!list.length) { box.appendChild(el("p", "hint", "Kosong.")); return; }
     list.forEach(function (it) {
       var card = el("div", "item " + it.s + (it.d ? " selesai" : ""));
-      card.appendChild(formCek(it));
+      if (it.x) card.appendChild(formCek(it));
       var left = el("div", "tx");
-      left.appendChild(el("span", "pill " + (it.d ? "lewat" : it.s), (it.w ? it.w + " · " : "") + (it.d ? "Selesai" : it.l)));
+      var jam = it.w ? it.w + (it.we ? "–" + it.we : "") + " · " : "";
+      left.appendChild(el("span", "pill " + (it.d ? "lewat" : it.s), jam + (it.d ? "Selesai" : it.l)));
       left.appendChild(el("h3", "", it.j));
-      var meta = [it.mk, it.lok].filter(Boolean).join(" · ");
+      var meta = [it.mk, it.lk ? "" : it.lok].filter(Boolean).join(" · ");
       if (meta) left.appendChild(el("div", "meta", meta));
+      if (it.lk) { var tautan = el("a", "tautan", "Buka link ↗"); tautan.href = it.lk; tautan.target = "_blank"; tautan.rel = "noopener noreferrer"; left.appendChild(tautan); }
       if (it.c) {
         var full = it.c.trim();
         var pendek = full.replace(/\n\s*\n+/g, "\n");
@@ -318,7 +380,7 @@
         cekPanjang.push(function () { tbl.hidden = isi.scrollHeight <= isi.clientHeight + 1 && full === pendek; });
       }
       var act = el("div", "actions");
-      var a = el("a", "btn btn-ghost btn-sm", "Edit"); a.href = it.u; act.appendChild(a);
+      if (it.u) { var a = el("a", "btn btn-ghost btn-sm", "Edit"); a.href = it.u; act.appendChild(a); }
       card.appendChild(left); card.appendChild(act);
       box.appendChild(card);
     });
@@ -435,9 +497,9 @@
       mon.getDate() + (b1 !== b2 ? " " + b1 : "") + " – " + sun.getDate() + " " + b2;
 
     var now = new Date(), jam = pad(now.getHours()) + ":" + pad(now.getMinutes());
-    var minggu = AKTIF.filter(function (it) { return it.t >= TODAY && it.t <= endKey; }).length;
-    document.getElementById("st-hari").textContent = AKTIF.filter(function (it) { return it.t === TODAY; }).length;
-    document.getElementById("st-desak").textContent = AKTIF.filter(function (it) { return it.s === "merah"; }).length;
+    var minggu = TUGAS.filter(function (it) { return it.t >= TODAY && it.t <= endKey; }).length;
+    document.getElementById("st-hari").textContent = TUGAS.filter(function (it) { return it.t === TODAY; }).length;
+    document.getElementById("st-desak").textContent = TUGAS.filter(function (it) { return it.s === "merah"; }).length;
     document.getElementById("st-minggu").textContent = minggu;
     var nanti = AKTIF.filter(function (it) { return it.t > TODAY || (it.t === TODAY && (!it.w || it.w >= jam)); })
       .sort(function (a, b) { return (a.t + a.w) < (b.t + b.w) ? -1 : 1; });

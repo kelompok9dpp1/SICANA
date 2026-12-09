@@ -1,0 +1,27 @@
+{% extends "base_app.html" %}
+{% block title %}Edit asistensi - SICANA{% endblock %}
+{% block body %}
+  <h1 class="page">EDIT ASISTENSI</h1>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<p class="errs">{{ form.non_field_errors|striptags }}</p>{% endif %}
+      <div class="grid2">
+        <div class="field"><label class="f">Judul</label>{{ form.judul }}{% if form.judul.errors %}<p class="errs">{{ form.judul.errors|striptags }}</p>{% endif %}</div>
+        <div class="field"><label class="f">Mata kuliah</label>{{ form.mata_kuliah }}{% if form.mata_kuliah.errors %}<p class="errs">{{ form.mata_kuliah.errors|striptags }}</p>{% endif %}</div>
+      </div>
+      <datalist id="mk-list">{% for mk in saran_mk %}<option value="{{ mk }}">{% endfor %}</datalist>
+      <div class="grid2">
+        <div class="field"><label class="f">Tanggal</label>{{ form.tanggal }}{% if form.tanggal.errors %}<p class="errs">{{ form.tanggal.errors|striptags }}</p>{% endif %}</div>
+        <div class="field"><label class="f">Ruangan / link</label>{{ form.tempat }}{% if form.tempat.errors %}<p class="errs">{{ form.tempat.errors|striptags }}</p>{% endif %}</div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label class="f">Jam mulai</label>{{ form.jam_mulai }}{% if form.jam_mulai.errors %}<p class="errs">{{ form.jam_mulai.errors|striptags }}</p>{% endif %}</div>
+        <div class="field"><label class="f">Jam selesai</label>{{ form.jam_selesai }}{% if form.jam_selesai.errors %}<p class="errs">{{ form.jam_selesai.errors|striptags }}</p>{% endif %}</div>
+      </div>
+      <div class="field"><label class="f">Catatan</label>{{ form.catatan }}</div>
+      <button class="btn btn-primary" type="submit">Simpan perubahan</button>
+    </form>
+  </div>
+  <a class="back" href="{% url 'dashboard' %}">&larr; Kembali</a>
+{% endblock %}

@@ -1,4 +1,4 @@
-﻿from django.contrib import admin
+from django.contrib import admin
 from django.urls import include, path
 
 from . import impor, views
@@ -15,6 +15,9 @@ urlpatterns = [
     path("jadwal/<int:pk>/edit/", views.jadwal_edit, name="jadwal_edit"),
     path("jadwal/<int:pk>/hapus/", views.jadwal_hapus, name="jadwal_hapus"),
     path("jadwal/<int:pk>/selesai/", views.jadwal_selesai, name="jadwal_selesai"),
+    path("asistensi/tambah/", views.asistensi_tambah, name="asistensi_tambah"),
+    path("asistensi/<int:pk>/edit/", views.asistensi_edit, name="asistensi_edit"),
+    path("asistensi/<int:pk>/hapus/", views.asistensi_hapus, name="asistensi_hapus"),
     path("accounts/", include("accounts.urls")),
     path("admin/", admin.site.urls),
 ]

@@ -1,31 +1,154 @@
-﻿{% extends "base_auth.html" %}
+{% extends "base_auth.html" %}
 {% block title %}Masuk dengan SSO UI - SICANA{% endblock %}
 {% load static %}
+
 {% block body %}
+<style>
+  .hero.pixel { background: #b5efe6; color: var(--ink); padding: 0; gap: 0; }
+  .hero.pixel .scene { position: absolute; inset: 0; z-index: 0; }
+  .hero.pixel .scene svg { width: 100%; height: 100%; display: block; }
+  .hero.pixel .brand { position: absolute; top: 26px; left: 28px; z-index: 2; font-size: 22px; }
+  .pixel-chips { position: absolute; left: 28px; bottom: 22px; z-index: 2; }
+                 border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
+  .panel.ringkas { gap: 0; }
+  .link-asdos { margin-top: 14px; background: none; border: 0; padding: 0; font: inherit; font-size: 13.5px; font-weight: 700;
+                color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .panel.ringkas h2.title { font-size: clamp(34px, 4vw, 44px); margin: 0 0 26px; }
+  .panel.ringkas .fine { margin-top: 20px; }
+  @media (max-width: 760px) {
+    .hero.pixel { min-height: 250px; }
+    .hero.pixel .brand { top: 16px; left: 16px; font-size: 18px; }
+    .pixel-chips { display: flex; left: 16px; bottom: 12px; gap: 8px; }
+    .pixel-chips .chip { font-size: 10.5px; padding: 4px 8px; }
+    .panel.ringkas h2.title { margin-bottom: 20px; }
+  }
+</style>
+
 <main class="frame">
-  <aside class="hero">
+  <aside class="hero pixel" aria-label="SICANA">
+    <div class="scene" id="scene" aria-hidden="true"></div>
     <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SICANA</div>
-    <div class="hero-copy">
-      <h1 class="headline"><span>MASUK.</span><span class="l2">FOKUS.</span><span class="l3">BERES.</span></h1>
-    </div>
-    <div class="chips"><span class="chip">&#9733; GRATIS</span><span class="chip red">SYNC SCELE</span><span class="chip dark">V1.0</span></div>
-    <span class="circle" aria-hidden="true"></span>
-    <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 62,36 96,38 69,59 79,93 50,74 21,93 31,59 4,38 38,36" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg>
+    <div class="chips pixel-chips"><span class="chip red">&#10003; SYNC SCELE</span><span class="chip dark">V1.0</span></div>
   </aside>
-  <section class="panel">
-    <span class="badge">LOGIN SSO UI</span>
-    <h2 class="title">MASUK LEWAT SSO UI</h2>
-    <p class="sub">Kamu akan diarahkan ke halaman resmi SSO UI untuk mengakses <span class="mark">SICANA</span>.</p>
-    {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
-    <ol class="steps"><li><b>1</b>Klik tombol masuk di bawah</li><li><b>2</b>Login di halaman resmi SSO UI</li><li><b>3</b>Otomatis kembali ke SICANA</li></ol>
+
+  <section class="panel ringkas">
+    <h2 class="title">Masuk</h2>
+
+    {% for message in messages %}
+      <div class="msg {{ message.tags }}" role="alert">{{ message }}</div>
+    {% endfor %}
+
     <form method="get" action="{% url 'accounts:login' %}">
       <input type="hidden" name="remember" value="0">
-      <label class="check"><input type="checkbox" name="remember" value="1" checked><span class="box" aria-hidden="true"></span>Tetap masuk di perangkat ini</label>
-      <button class="btn btn-primary" type="submit"><img src="{% static 'logo-ui.png' %}" alt="UI" style="width:30px;height:30px;display:block"> MASUK DENGAN SSO UI &rarr;</button>
+      <label class="check">
+        <input type="checkbox" name="remember" value="1" checked>
+        <span class="box" aria-hidden="true"></span>
+        Tetap masuk
+      </label>
+      <button class="btn btn-primary" type="submit" name="sebagai" value="mahasiswa">
+        <img src="{% static 'logo-ui.png' %}" alt="" style="width:30px;height:30px;display:block"> MASUK DENGAN SSO UI
+      </button>
+      <button class="link-asdos" type="submit" name="sebagai" value="asdos">Masuk sebagai asdos &rarr;</button>
     </form>
-    <div class="divider">INFO</div>
-    <p class="fine">Password diketik di halaman resmi <a href="https://sso.ui.ac.id" target="_blank" rel="noopener">sso.ui.ac.id</a>, jadi SICANA tidak pernah melihat password-mu.</p>
-    <a class="back" href="{% url 'home' %}">&larr; Kembali ke pilihan masuk</a>
+
+    <p class="fine">Password diketik di <a href="https://sso.ui.ac.id" target="_blank" rel="noopener">sso.ui.ac.id</a>, bukan di SICANA.</p>
+    <a class="back" href="{% url 'home' %}">&larr; Kembali</a>
   </section>
 </main>
+
+<script>
+(function () {
+  var KAPI = [
+    "........RR..RR........",".......KKKKKKKK.......",".......KYYYYYYK.......",".......KYGGKGYK.......",
+    ".......KYGGKKYK.......",".......KYYYYYYK.......","...KK..KKKKKKKK..KK...","..KDDKKBBBBBBBBKKDDK..",
+    "..KBBBBBBBBBBBBBBBBK..",".KBBBBBBBBBBBBBBBBBBK.",".KBBBBBBBBBBBBBBBBBBK.",".KBBBBBBBBBBBBBBBBBBK.",
+    ".KBBBBBBLLLLLLBBBBBBK.",".KBPPBBLLKLLKLLBBPPBK.",".KBBBBBLLLLLLLLBBBBBK.",".KDBBBBBLLKKLLBBBBBDK.",
+    ".KDDBBBBBBBBBBBBBBDDK.","..KDDDDDDDDDDDDDDDDK..","...KKK........KKK....."];
+  var C = {K:"#111",B:"#c08a5a",D:"#8a5a34",L:"#e6b886",W:"#fff",Y:"#f7d774",G:"#fff",R:"#ff7b7b",P:"#f08fb5",
+           c:"#fff",A:"#7fc96b",a:"#5aa64a",F:"#f08fb5",s:"#f7d774",o:"#111"};
+  function kapi() {
+    var g = KAPI.map(function (r) { return r.split(""); });
+    [4, 15].forEach(function (c) { for (var r = 9; r <= 12; r++) for (var k = 0; k < 3; k++) g[r][c + k] = "K"; g[10][c] = "W"; });
+    return g;
+  }
+  function svg(g, W, H, langit) {
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">';
+    if (langit) out += '<rect width="' + W + '" height="' + H + '" fill="' + langit + '"/>';
+    g.forEach(function (row, y) { row.forEach(function (ch, x) {
+      if (ch !== "." && C[ch]) out += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + C[ch] + '"/>';
+    }); });
+    return out + "</svg>";
+  }
+  var W = 60, H = 64, bg = [];
+  for (var y = 0; y < H; y++) { bg.push([]); for (var x = 0; x < W; x++) bg[y].push(y >= 57 ? (y === 57 ? "a" : "A") : "."); }
+  function put(list, ch) { list.forEach(function (p) { if (bg[p[1]] && p[0] >= 0 && p[0] < W) bg[p[1]][p[0]] = ch; }); }
+  function awan(x, y) { put([[x+1,y],[x+2,y],[x+3,y],[x,y+1],[x+1,y+1],[x+2,y+1],[x+3,y+1],[x+4,y+1],[x+5,y+1]], "c"); }
+  awan(6, 24); awan(44, 30); awan(30, 17); awan(10, 38);
+  for (var sy = -3; sy <= 3; sy++) for (var sx = -3; sx <= 3; sx++) if (sx * sx + sy * sy <= 10) put([[49 + sx, 14 + sy]], "s");
+  put([[4,56],[5,56],[4,55],[54,56],[55,56],[55,55],[12,58],[40,60],[26,61],[48,62]], "a");
+  put([[5,54],[55,54],[16,59],[46,58],[33,62],[8,62]], "F");
+
+  function rects(g) {
+    var out = "";
+    g.forEach(function (row, y) { row.forEach(function (ch, x) {
+      if (ch !== "." && C[ch]) out += '<rect x="' + x + '" y="' + y + '" width="1.02" height="1.02" fill="' + C[ch] + '"/>';
+    }); });
+    return out;
+  }
+  // frame Kapi: kaki (0 = berdiri, 1/2 = melangkah) x mata (buka/kedip)
+  function frame(kaki, kedip) {
+    var g = kapi();
+    if (kaki === 1) g[18] = "...KKK................".split("");
+    if (kaki === 2) g[18] = "..............KKK.....".split("");
+    if (kedip) [4, 15].forEach(function (c) {
+      for (var r = 9; r <= 12; r++) for (var k = 0; k < 3; k++) g[r][c + k] = "B";
+      for (var k2 = -1; k2 <= 3; k2++) g[11][c + k2] = "K";
+    });
+    return rects(g);
+  }
+  var F = [0, 1, 2].map(function (k) { return [frame(k, false), frame(k, true)]; });
+
+  var oy = 39;
+  var scene = document.getElementById("scene");
+  scene.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">' +
+    '<rect width="' + W + '" height="' + H + '" fill="#b5efe6"/>' + rects(bg) +
+    '<g id="kapi-g"></g><g id="bubble-g" font-family="Archivo Black, Arial Black, sans-serif"></g></svg>';
+  var kg = document.getElementById("kapi-g"), bgEl = document.getElementById("bubble-g");
+
+  function gelembung(teks, x) {
+    var w = Math.round(teks.length * 2.15 + 4), bx = Math.min(Math.max(x + 11 - 2, 1), W - w - 2), by = oy - 9;
+    bgEl.innerHTML = '<rect x="' + (bx + 1) + '" y="' + (by + 1) + '" width="' + w + '" height="6" fill="#111"/>' +
+      '<rect x="' + bx + '" y="' + by + '" width="' + w + '" height="6" fill="#fff" stroke="#111" stroke-width=".7"/>' +
+      '<path d="M' + (bx + 2) + ' ' + (by + 6) + ' L' + (bx + 0.8) + ' ' + (by + 8.4) + ' L' + (bx + 4) + ' ' + (by + 6) + ' Z" fill="#fff" stroke="#111" stroke-width=".7" stroke-linejoin="round"/>' +
+      '<rect x="' + (bx + 2.3) + '" y="' + (by + 5.5) + '" width="1.4" height=".7" fill="#fff"/>' +
+      '<text x="' + (bx + w / 2) + '" y="' + (by + 4.4) + '" text-anchor="middle" font-size="3.4" fill="#111">' + teks + '</text>';
+  }
+  function tampil(x, arah, kaki, kedip, bicara) {
+    var t = arah < 0 ? 'translate(' + (x + 22) + ',' + oy + ') scale(-1,1)' : 'translate(' + x + ',' + oy + ')';
+    kg.setAttribute("transform", t);
+    kg.innerHTML = F[kaki][kedip ? 1 : 0];
+    if (bicara) gelembung(bicara, x); else bgEl.innerHTML = "";
+  }
+
+  var KATA = ["Halo!", "Sync SCELE!", "Yuk masuk!"];
+  var diam = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var x = 19, arah = 1, langkah = 0, jeda = 12, kata = 0, tick = 0, kedipSisa = 0;
+  tampil(x, 1, 0, false, KATA[0]);
+  if (diam) return;
+
+  setInterval(function () {
+    tick++;
+    if (kedipSisa > 0) kedipSisa--; else if (Math.random() < 0.04) kedipSisa = 1;
+    if (jeda > 0) {
+      jeda--;
+      tampil(x, arah, 0, kedipSisa > 0, KATA[kata]);
+      if (jeda === 0) { arah = -arah; kata = (kata + 1) % KATA.length; }
+      return;
+    }
+    x += arah; langkah = langkah === 1 ? 2 : 1;
+    tampil(x, arah, langkah, kedipSisa > 0, null);
+    if (x <= 3 || x >= W - 22 - 3 || (Math.random() < 0.03 && x > 10 && x < W - 32)) jeda = 14;
+  }, 170);
+})();
+</script>
 {% endblock %}
