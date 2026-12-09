@@ -67,11 +67,24 @@ Buka **http://127.0.0.1:8000** di browser, lalu login dengan SSO UI.
 Link kalender SCELE bersifat pribadi. Link itu hanya tersimpan di database lokal
 masing-masing dan tidak ikut terunggah ke GitHub.
 
-### Mencoba sebagai asdos
+### Menjadikan akun sebagai asdos
 
-1. Buat akun admin: `python manage.py createsuperuser`.
-2. Login SSO sekali, lalu buka **http://127.0.0.1:8000/admin › Profiles** dan centang **asdos** di akun itu.
-3. Keluar, lalu masuk lewat **"Masuk sebagai asdos"** di halaman masuk SSO.
+Tidak ada form pendaftaran asdos. Peran asdos diberikan oleh admin dengan mencentang
+akun SSO yang sudah ada.
+
+1. **Login SSO sekali** dengan akun yang ingin dijadikan asdos, supaya akunnya tercatat
+   di database. Setelah itu keluar.
+2. **Buat akun admin** (cukup sekali):
+
+   ```bash
+   python manage.py createsuperuser
+   ```
+Password tidak terlihat saat diketik, itu normal. Kalau lupa password, reset dengan
+python manage.py changepassword <username-admin>.
+3. Centang asdos. Buka http://127.0.0.1:8000/admin, login dengan akun admin,
+masuk ke Profiles, centang kolom asdos pada akun tersebut, lalu klik Save.
+
+4. Masuk sebagai asdos. Di halaman masuk SSO, klik "Masuk sebagai asdos →". Kalau berhasil, dashboard menampilkan label Mode Asdos dan form jadwal asistensi.
 
 ### Menjalankan tes
 
