@@ -1,0 +1,112 @@
+﻿from django import forms
+import re
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from accounts.models import Jadwal, Profile
+
+from .impor import sinkron_otomatis
+
+
+def home(request):
+    return render(request, "home.html")
+
+
+def masuk_sso(request):
+    return render(request, "masuk_sso.html")
+
+
+def masuk_google(request):
+    messages.info(request, "Login dengan Google belum aktif. Untuk sekarang, silakan gunakan Masuk dengan SSO UI.")
+    return redirect("home")
+
+
+class JadwalForm(forms.ModelForm):
+    class Meta:
+        model = Jadwal
+        fields = ["judul", "mata_kuliah", "tanggal", "waktu", "lokasi", "catatan"]
+        widgets = {
+            "judul": forms.TextInput(attrs={"placeholder": "Kuis MD1"}),
+            "mata_kuliah": forms.TextInput(attrs={"placeholder": "MD1"}),
+            "tanggal": forms.DateInput(attrs={"type": "date"}),
+            "waktu": forms.TimeInput(attrs={"type": "time"}),
+            "lokasi": forms.TextInput(attrs={"placeholder": "Ruang / Online"}),
+            "catatan": forms.Textarea(attrs={"rows": 2, "placeholder": "Opsional"}),
+        }
+
+
+def _render_dashboard(request, form):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    semua = list(request.user.jadwal.all())
+    belum = [j for j in semua if not j.selesai]
+    sudah = sorted((j for j in semua if j.selesai), key=lambda j: j.selesai_pada, reverse=True)
+    return render(request, "dashboard.html", {
+        "profile": profile, "items": semua, "belum": belum, "sudah": sudah, "form": form,
+    })
+
+
+@login_required
+def dashboard(request):
+    hasil = sinkron_otomatis(request.user)  # otomatis tiap login / buka halaman (maks. tiap 30 menit)
+    if hasil == "gagal":
+        messages.error(request, "Sinkron SCELE gagal.")
+    elif hasil and hasil[0]:
+        messages.success(request, f"+{hasil[0]} dari SCELE")
+    return _render_dashboard(request, JadwalForm())
+
+
+@login_required
+@require_POST
+def jadwal_tambah(request):
+    form = JadwalForm(request.POST)
+    if form.is_valid():
+        jadwal = form.save(commit=False)
+        jadwal.user = request.user
+        jadwal.save()
+        messages.success(request, "Jadwal ditambahkan.")
+        return redirect("dashboard")
+    messages.error(request, "Isian belum benar.")
+    return _render_dashboard(request, form)
+
+
+@login_required
+@require_POST
+def jadwal_selesai(request, pk):
+    """Centang / batal centang selesai. Waktu centang disimpan (dipakai juga untuk streak)."""
+    jadwal = get_object_or_404(Jadwal, pk=pk, user=request.user)
+    jadwal.selesai_pada = None if jadwal.selesai else timezone.now()
+    jadwal.save(update_fields=["selesai_pada"])
+    url = reverse("dashboard")
+    tgl = request.POST.get("tgl", "")
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", tgl):
+        url += "?tgl=" + tgl
+    url += {"hari": "#hari-panel", "semua": "#semua"}.get(request.POST.get("kembali"), "")
+    return redirect(url)
+
+
+@login_required
+def jadwal_edit(request, pk):
+    jadwal = get_object_or_404(Jadwal, pk=pk, user=request.user)
+    if request.method == "POST":
+        form = JadwalForm(request.POST, instance=jadwal)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Jadwal diperbarui.")
+            return redirect("dashboard")
+    else:
+        form = JadwalForm(instance=jadwal)
+    return render(request, "jadwal_form.html", {"form": form, "jadwal": jadwal})
+
+
+@login_required
+@require_POST
+def jadwal_hapus(request, pk):
+    jadwal = get_object_or_404(Jadwal, pk=pk, user=request.user)
+    jadwal.delete()
+    messages.success(request, "Jadwal dihapus.")
+    return redirect("dashboard")
