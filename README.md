@@ -81,6 +81,7 @@ akun SSO yang sudah ada.
    ```
 Password tidak terlihat saat diketik, itu normal. Kalau lupa password, reset dengan
 python manage.py changepassword <username-admin>.
+
 3. Centang asdos. Buka http://127.0.0.1:8000/admin, login dengan akun admin,
 masuk ke Profiles, centang kolom asdos pada akun tersebut, lalu klik Save.
 
