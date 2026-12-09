@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Study Helper{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #222; }
+    nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .btn { background: #f4b400; color: #222; border: none; padding: 10px 18px; border-radius: 8px;
+           font-weight: 600; text-decoration: none; cursor: pointer; font-size: 15px; }
+    .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; background: #eef6ee; }
+    .msg.error { background: #fdecea; }
+    table { border-collapse: collapse; width: 100%; }
+    td { padding: 8px; border-bottom: 1px solid #eee; }
+    td:first-child { color: #666; width: 40%; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'home' %}"><strong>Study Helper</strong></a>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button class="btn" type="submit">Logout</button>
+      </form>
+    {% else %}
+      <a class="btn" href="{% url 'accounts:login' %}">Login dengan SSO UI</a>
+    {% endif %}
+  </nav>
+
+  {% for message in messages %}
+    <div class="msg {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+
+  {% block content %}{% endblock %}
+</body>
+</html>

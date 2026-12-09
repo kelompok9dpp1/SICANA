@@ -1,0 +1,28 @@
+﻿{% extends "base_auth.html" %}
+{% block title %}Masuk - SICANA{% endblock %}
+{% load static %}
+{% block body %}
+<main class="card">
+  <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SICANA</div>
+  {% if user.is_authenticated %}
+    <span class="badge">SUDAH MASUK</span>
+    <h2 class="title">HALO, {{ user.first_name|default:user.username|upper }}!</h2>
+    <p class="sub">Kamu sudah login ke <span class="mark">SICANA</span>.</p>
+    {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
+    <div class="stack">
+      <a class="btn btn-primary" href="{% url 'dashboard' %}">BUKA DASHBOARD &rarr;</a>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">KELUAR</button></form>
+    </div>
+  {% else %}
+    <span class="badge">SELAMAT DATANG</span>
+    <h2 class="title">MASUK KE SICANA</h2>
+    <p class="sub">Pilih cara masuk. Semua tugas, jadwal, dan catatanmu ada di satu tempat.</p>
+    {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
+    <div class="choices">
+      <a class="btn btn-ghost" href="{% url 'masuk_google' %}"><span class="g-icon" aria-hidden="true">G</span> Lanjut dengan Google</a>
+      <a class="btn btn-primary" href="{% url 'masuk_sso' %}"><img src="{% static 'logo-ui.png' %}" alt="UI" style="width:30px;height:30px;display:block"> Masuk dengan SSO UI</a>
+    </div>
+    <p class="fine">Belum punya akun? Tidak perlu daftar. Akun Google atau SSO UI kamu langsung bisa dipakai.</p>
+  {% endif %}
+</main>
+{% endblock %}
