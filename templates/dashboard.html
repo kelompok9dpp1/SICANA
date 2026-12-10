@@ -143,7 +143,19 @@
 {% if not profile.scele_ical_url %}
   <details class="card" id="impor" {% if not items %}open{% endif %}>
     <summary style="cursor:pointer;font-family:var(--display);font-size:16px;">+ Sambungkan SCELE</summary>
-    <p class="hint" style="margin:10px 0 12px;">SCELE &rarr; Calendar &rarr; Export calendar &rarr; Get calendar URL</p>
+        <p class="hint" style="margin:10px 0 8px;">Ambil link kalender dari SCELE, lalu tempel di kolom di bawah.</p>
+    <details style="margin:0 0 14px;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff6cc;padding:8px 12px;">
+      <summary style="cursor:pointer;font-weight:700;font-size:14px;">Cara dapat link SCELE? (klik di sini)</summary>
+      <ol style="margin:8px 0 4px 20px;padding:0;font-size:13.5px;line-height:1.7;">
+        <li>Buka <a href="https://scele.cs.ui.ac.id" target="_blank" rel="noopener">scele.cs.ui.ac.id</a> dan login.</li>
+        <li>Klik ikon <b>kaca pembesar</b> di kanan atas, ketik <b>calendar</b>, lalu tekan <b>Search</b>.</li>
+        <li>Di menu <b>Navigation</b> sebelah kiri, klik <b>Calendar</b> (yang ada ikon kalendernya).</li>
+        <li>Scroll ke bawah kalender, lalu klik <b>Export calendar</b>.</li>
+        <li>Pilih <b>All events</b> dan <b>Recent and next 60 days</b>.</li>
+        <li>Klik <b>Get calendar URL</b>, lalu salin link yang muncul.</li>
+        <li>Tempel link itu di kolom di bawah, lalu klik <b>Sambungkan</b>.</li>
+      </ol>
+    </details>
     <form method="post" action="{% url 'impor_kalender' %}" enctype="multipart/form-data">
       {% csrf_token %}
       <div class="field"><input type="url" name="url" placeholder="Tempel link kalender SCELE"></div>
